@@ -1,6 +1,47 @@
 import { expect, test } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 
+test("shows the full division standings and bracket independently of the court filter", async ({
+  page,
+}, info) => {
+  await page.goto("/?division=Gold&court=1");
+  await page.getByRole("link", { name: "League standings" }).click();
+  await expect(
+    page.getByRole("heading", { name: "League standings" }),
+  ).toBeVisible();
+  await expect(page.getByRole("rowheader")).toHaveCount(5);
+  await expect(page.getByText("No confirmed league scores yet.")).toBeVisible();
+  await page.getByRole("link", { name: "Knockout bracket" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Knockout bracket" }),
+  ).toBeVisible();
+  const bracket = page.getByRole("region", { name: "Knockout bracket" });
+  await expect(bracket.getByRole("listitem")).toHaveCount(4);
+  await page.getByRole("link", { name: "Silver", exact: true }).click();
+  await expect(bracket.getByRole("listitem")).toHaveCount(7);
+  await expect(bracket.getByText("Winner S022", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Beginner", exact: true }).click();
+  await expect(
+    bracket
+      .getByRole("region", { name: "Additional playoffs" })
+      .getByRole("listitem"),
+  ).toHaveCount(3);
+  await expect(
+    bracket.getByText("To be announced", { exact: true }),
+  ).toHaveCount(6);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+  if (process.env.CAPTURE_SCORING_REVIEW === "1") {
+    await mkdir("docs/review", { recursive: true });
+    await page.screenshot({
+      path: "docs/review/bracket-" + info.project.name + ".png",
+    });
+  }
+});
+
 test("shows chronological division and court fixtures, duties and playoff placeholders", async ({
   page,
 }, info) => {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import {
   divisions,
   venueTime,
@@ -20,9 +21,11 @@ type Draft = {
 };
 
 export function StaffDesk() {
+  const router = useRouter();
   const [role, setRole] = useState<Role>();
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [openingConfirmation, setOpeningConfirmation] = useState(false);
   const [division, setDivision] = useState<Division>("Silver");
   const [snapshot, setSnapshot] = useState<Snapshot>();
   const [fixtureKey, setFixtureKey] = useState("");
@@ -128,8 +131,15 @@ export function StaffDesk() {
         body: JSON.stringify(draft),
       });
       const result: Confirmation = await response.json();
+      if (response.ok && result.score && result.division) {
+        setOpeningConfirmation(true);
+        router.replace(
+          `/staff/confirmation/${result.division}/${draft.fixture}`,
+        );
+        return;
+      }
       if (response.status === 401) setRole(null);
-      if (result.score && (response.ok || response.status === 409)) {
+      if (result.score && response.status === 409) {
         setConfirmed(result.score);
         setSnapshot(
           (current) =>
@@ -151,6 +161,14 @@ export function StaffDesk() {
     } finally {
       setBusy(false);
     }
+  }
+
+  if (openingConfirmation) {
+    return (
+      <p className="staff-panel" role="status">
+        Opening score confirmation…
+      </p>
+    );
   }
 
   return (

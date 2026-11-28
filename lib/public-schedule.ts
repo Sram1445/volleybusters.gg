@@ -15,6 +15,12 @@ async function readDivision(
   void namespace;
   cacheLife({ stale: 0, revalidate: 9, expire: 10 });
   cacheTag(divisionTag(division));
+  return getCommittedDivision(division);
+}
+
+export async function getCommittedDivision(
+  division: Division,
+): Promise<Snapshot> {
   pool ??= makePool();
   const { rows } = await pool.query<Snapshot>(
     "select division,revision,fixtures from mdvt.public_division where edition=$1 and division=$2",

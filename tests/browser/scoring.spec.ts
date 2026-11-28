@@ -70,13 +70,7 @@ test("a referee reviews and publishes a score while a player sees it on the next
     });
     expect(crossOrigin.status()).toBe(403);
     await viewer.clock.install();
-    await viewer.goto("http://127.0.0.1:3137/");
-    await expect(
-      viewer.getByText("No confirmed league scores yet."),
-    ).toBeHidden();
-    await viewer
-      .getByText("Provisional league standings", { exact: true })
-      .click();
+    await viewer.goto("http://127.0.0.1:3137/?division=Silver&view=standings");
     await expect(
       viewer.getByText("No confirmed league scores yet."),
     ).toBeVisible();
@@ -99,16 +93,35 @@ test("a referee reviews and publishes a score while a player sees it on the next
       await page.screenshot({ path: "docs/review/scoring.png" });
     }
     await page.getByRole("button", { name: "Confirm and lock" }).click();
-    await expect(page.getByRole("status")).toContainText("25–11");
+    await expect(page).toHaveURL(/\/staff\/confirmation\/Silver\/C01-R01$/);
     await expect(
-      page.getByRole("button", { name: "Review score" }),
-    ).toHaveCount(0);
-    await viewer.clock.fastForward(10_000);
-    await expect(
-      viewer.getByText("Final 25–11 · Volleybusters won"),
+      page.getByRole("heading", { name: "Score confirmed" }),
     ).toBeVisible();
     await expect(
-      viewer.getByRole("row", { name: /1 Volleybusters 1 1 2.273 1/ }),
+      page.getByText("Volleybusters won. The official score is locked."),
+    ).toBeVisible();
+    await page.reload();
+    await expect(
+      page.getByRole("heading", { name: "Score confirmed" }),
+    ).toBeVisible();
+    if (process.env.CAPTURE_SCORING_REVIEW === "1") {
+      await page.screenshot({ path: "docs/review/confirmation.png" });
+    }
+    await page.getByRole("link", { name: "Go back to home" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Match schedule." }),
+    ).toBeVisible();
+    await expect(new URL(page.url()).pathname).toBe("/");
+    await viewer.clock.fastForward(10_000);
+    await expect(
+      viewer.getByRole("row", { name: /1 Volleybusters 1 1 0 25 11 2.273 1/ }),
+    ).toBeVisible();
+    if (process.env.CAPTURE_SCORING_REVIEW === "1") {
+      await viewer.screenshot({ path: "docs/review/standings.png" });
+    }
+    await viewer.getByRole("link", { name: "Schedule", exact: true }).click();
+    await expect(
+      viewer.getByText("Final 25–11 · Volleybusters won"),
     ).toBeVisible();
   } finally {
     await viewer.close();

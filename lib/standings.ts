@@ -23,7 +23,6 @@ function compare(a: Team, b: Team) {
 
 export function standings(fixtures: Fixture[]): Standing[] {
   const league = fixtures.filter((fixture) => fixture.round === "League");
-  if (!league.some((fixture) => fixture.score)) return [];
   const teams = new Map<string, Team>();
   for (const fixture of league) {
     for (const [name, scored, conceded] of [
