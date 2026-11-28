@@ -8,7 +8,7 @@ test("shows chronological division and court fixtures, duties and playoff placeh
   await expect(
     page.getByRole("heading", { name: "Silver division" }),
   ).toBeVisible();
-  const rows = page.locator("tbody tr");
+  const rows = page.locator(".matches tbody tr");
   await expect(rows).toHaveCount(23);
   await expect(rows.first()).toContainText("8:30 AM");
   await expect(rows.first()).toContainText("Jump Up High");
@@ -59,13 +59,13 @@ test("pauses polling when hidden and keeps the last schedule on a failed refresh
     else await route.continue();
   });
   await page.goto("/");
-  await expect(page.locator("tbody tr")).toHaveCount(23);
+  await expect(page.locator(".matches tbody tr")).toHaveCount(23);
   await page
     .getByRole("combobox", { name: "Court", exact: true })
     .selectOption("1");
   await page.clock.fastForward(10_000);
   await expect(page.getByRole("status")).toContainText("last checked");
-  await expect(page.locator("tbody tr")).toHaveCount(12);
+  await expect(page.locator(".matches tbody tr")).toHaveCount(12);
   await page.evaluate(() => {
     Object.defineProperty(document, "hidden", {
       configurable: true,

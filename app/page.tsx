@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { CalendarDays, MapPin, Volleyball } from "lucide-react";
 import { connection } from "next/server";
 import { getDivision } from "../lib/public-schedule";
@@ -39,7 +40,9 @@ export default function Page(props: PageProps<"/">) {
             <br />
             Volleyball Tournament
           </span>
-          <span className="season">2026 EDITION</span>
+          <Link className="season" href="/staff">
+            Staff sign-in
+          </Link>
         </div>
       </header>
       <main>
