@@ -34,6 +34,15 @@ async function Confirmation({ params }: Props) {
               <dd>{match.score.b}</dd>
             </div>
           </dl>
+          {match.score.sets && match.score.sets.length > 1 && (
+            <ol aria-label="Set scores">
+              {match.score.sets.map(({ a, b }, index) => (
+                <li key={index}>
+                  {a}–{b}
+                </li>
+              ))}
+            </ol>
+          )}
           <p>{match.score.winner} won. The official score is locked.</p>
         </>
       ) : (

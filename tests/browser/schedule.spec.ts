@@ -4,7 +4,7 @@ import { mkdir } from "node:fs/promises";
 test("shows the full division standings and bracket independently of the court filter", async ({
   page,
 }, info) => {
-  await page.goto("/?division=Gold&court=1");
+  await page.goto("/?division=Women&court=1");
   await page.getByRole("link", { name: "League standings" }).click();
   await expect(
     page.getByRole("heading", { name: "League standings" }),
@@ -15,8 +15,12 @@ test("shows the full division standings and bracket independently of the court f
   await expect(
     page.getByRole("heading", { name: "Knockout bracket" }),
   ).toBeVisible();
-  const bracket = page.getByRole("region", { name: "Knockout bracket" });
+  const bracket = page.getByRole("region", {
+    name: "Knockout bracket",
+    exact: true,
+  });
   await expect(bracket.getByRole("listitem")).toHaveCount(4);
+  await expect(bracket.locator(".bracket-lines path")).toHaveCount(3);
   await page.getByRole("link", { name: "Silver", exact: true }).click();
   await expect(bracket.getByRole("listitem")).toHaveCount(7);
   await expect(bracket.getByText("Winner S022", { exact: true })).toBeVisible();
@@ -35,9 +39,11 @@ test("shows the full division standings and bracket independently of the court f
     ),
   ).toBe(true);
   if (process.env.CAPTURE_SCORING_REVIEW === "1") {
+    await page.getByRole("link", { name: "Gold", exact: true }).click();
+    await expect(bracket.locator(".bracket-lines path")).toHaveCount(3);
     await mkdir("docs/review", { recursive: true });
     await page.screenshot({
-      path: "docs/review/bracket-" + info.project.name + ".png",
+      path: "docs/review/connected-bracket-" + info.project.name + ".png",
     });
   }
 });

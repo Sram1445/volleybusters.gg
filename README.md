@@ -79,7 +79,7 @@ The server reads one ordered projection and shares it through a Next.js remote c
 
 ## Staff sign-in and scoring
 
-Use the matching Supabase Auth project for each deployment. For local staff sign-in, run a local Supabase Auth stack and use its URL and publishable key. Disable public signup and provision the users from Auth administration. The shared referee logs in as `referee`, which the server maps to the provisioned `REFEREE_AUTH_EMAIL`. Each admin signs in using their own provisioned email. Set referee and admin passwords in Auth and share them through your organizer's credential channel. After importing the edition, bind the provisioned Auth user UUIDs to the edition as the database owner.
+Use the matching Supabase Auth project for each deployment. For local staff sign-in, run a local Supabase Auth stack and use its URL and publishable key. Disable public signup and provision the users from Auth administration. The shared referee logs in as `referee`, which the server maps to the provisioned `REFEREE_AUTH_EMAIL`. Each admin signs in using their own provisioned email. The optional `ADMIN_AUTH_EMAIL` maps the visible alias `admin` to one of those accounts. Set referee and admin passwords in Auth and share them through your organizer's credential channel. After importing the edition, bind the provisioned Auth user UUIDs to the edition as the database owner.
 
 ```sql
 insert into mdvt.staff_grant (edition, user_id, role)
@@ -88,7 +88,8 @@ values ('mdvt-2026', '<referee-auth-user-uuid>', 'referee'),
 
 grant usage on schema mdvt to mdvt_staff_runtime;
 grant execute on function mdvt.staff_role(text,uuid) to mdvt_staff_runtime;
-grant execute on function mdvt.confirm_league_score(text,text,uuid,uuid,text,text,integer,integer) to mdvt_staff_runtime;
+grant execute on function mdvt.save_match_score(text,text,uuid,uuid,text,text,jsonb,integer,text) to mdvt_staff_runtime;
+grant execute on function mdvt.publish_bracket(text,text,uuid,integer,text[],jsonb,jsonb,jsonb) to mdvt_staff_runtime;
 ```
 
 Provision `mdvt_staff_runtime` as a separate login without table privileges or membership in an owner role. Set these server-only variables in the corresponding deployment.
@@ -96,10 +97,12 @@ Provision `mdvt_staff_runtime` as a separate login without table privileges or m
 | Variable | Purpose |
 | --- | --- |
 | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | Supabase Auth endpoint and project key. Hosted endpoints must match the environment's configured Supabase project reference. |
-| `REFEREE_AUTH_EMAIL` | Supabase Auth email linked to the visible `referee` username. |
+| `REFEREE_AUTH_EMAIL`, `ADMIN_AUTH_EMAIL` | Supabase Auth emails for the visible `referee` and optional `admin` aliases. |
 | `STAFF_DATABASE_URL` | Connection for the limited staff runtime login. Use the same edition database as the public projection. |
 | `STAFF_APP_ORIGIN` | Exact browser origin if a proxy changes the URL the application observes. Use the HTTPS origin for hosted environments. |
 
-Open **Staff sign-in** from the schedule. A referee reviews the two opponents and their set scores before confirming a locked result. Confirmation responses include the committed score. The public schedule picks it up on the next division poll. Staff sessions use the Auth access token lifetime. When it expires, sign in again to retry a pending confirmation.
+Open **Staff sign-in** from the schedule. Referees submit every played set together. A successful confirmation signs out that browser and opens the locked result. Admins stay signed in with a rotating Supabase refresh token and can enter or correct league and assigned knockout scores. A correction requires a reason. PostgreSQL records the previous score, actor, time and revision. The public schedule and standings pick up the change on their next division poll.
+
+When every league match in a division has a confirmed result, the admin can review the seeds and publish the knockout pairings. The published seed order stays fixed if a league result changes. The published schedule supplies the match boxes. Verified feeder connections appear automatically, and admins can assign unverified winner paths and open slots before publication. An assigned additional playoff requires the organizer's set targets and caps. A confirmed knockout winner fills the next eligible slot. Corrections preserve the participants of downstream matches that already have a score.
 
 League entry remains gated per division until the organizer confirms that a capped set ends at the cap with a one-point margin. Once confirmed, the database owner can set `cap_confirmed=true` on the relevant `mdvt.league_rule` rows for the edition. Use test fixtures and test accounts to exercise score submission. Vitest verifies the database permission boundary, capped endpoints and concurrent confirmation. Playwright uses a local Supabase Auth test double to check the browser workflow and public refresh.

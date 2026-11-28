@@ -1,10 +1,16 @@
 import { cookies } from "next/headers";
 import { databaseTarget, makePool } from "./database";
-import { edition, type Division, type Fixture } from "./schedule";
+import {
+  edition,
+  type Division,
+  type Fixture,
+  type SetScore,
+} from "./schedule";
 
 const cookieName = "mdvt-staff";
+const refreshCookie = "mdvt-admin-refresh";
 let pool: ReturnType<typeof makePool> | undefined;
-function staffDatabase() {
+export function staffDatabase() {
   const url = process.env.STAFF_DATABASE_URL;
   if (!url) throw new Error("Staff database is unconfigured");
   return (pool ??= makePool(false, url));
@@ -50,9 +56,47 @@ async function auth(path: string, options: RequestInit = {}) {
   });
 }
 
+type Session = {
+  access_token: string;
+  refresh_token?: string;
+  expires_in: number;
+  user?: { id: string };
+};
+type Role = "referee" | "admin";
+
+async function saveSession(session: Session, role: Role) {
+  const jar = await cookies();
+  const options = {
+    httpOnly: true,
+    sameSite: "strict" as const,
+    path: "/",
+    secure: Boolean(
+      process.env.VERCEL ||
+      process.env.STAFF_APP_ORIGIN?.startsWith("https://"),
+    ),
+  };
+  jar.set(cookieName, session.access_token, {
+    ...options,
+    maxAge: session.expires_in,
+  });
+  if (role === "admin" && session.refresh_token) {
+    jar.set(refreshCookie, session.refresh_token, {
+      ...options,
+      maxAge: 7 * 24 * 3600,
+    });
+  } else {
+    jar.delete(refreshCookie);
+  }
+}
+
 export async function startStaffSession(login: string, password: string) {
+  const alias = login.toLowerCase();
   const email =
-    login.toLowerCase() === "referee" ? process.env.REFEREE_AUTH_EMAIL : login;
+    alias === "referee"
+      ? process.env.REFEREE_AUTH_EMAIL
+      : alias === "admin"
+        ? process.env.ADMIN_AUTH_EMAIL
+        : login;
   if (!email) return false;
   const response = await auth("token?grant_type=password", {
     method: "POST",
@@ -60,18 +104,12 @@ export async function startStaffSession(login: string, password: string) {
   });
   if ([400, 401, 403].includes(response.status)) return false;
   if (!response.ok) throw new Error("Auth sign-in failed upstream");
-  const { access_token, expires_in, user } = await response.json();
-  if (!access_token || !user?.id || !(await roleFor(user.id))) return false;
-  (await cookies()).set(cookieName, access_token, {
-    httpOnly: true,
-    sameSite: "strict",
-    path: "/",
-    secure:
-      process.env.VERCEL_ENV === "preview" ||
-      process.env.VERCEL_ENV === "production" ||
-      process.env.STAFF_APP_ORIGIN?.startsWith("https://"),
-    maxAge: expires_in,
-  });
+  const session: Session = await response.json();
+  if (!session.access_token || !session.user?.id) return false;
+  const role = await roleFor(session.user.id);
+  if (!role || ((alias === "referee" || alias === "admin") && role !== alias))
+    return false;
+  await saveSession(session, role);
   return true;
 }
 
@@ -84,23 +122,51 @@ async function roleFor(id: string) {
 }
 
 export async function staffUser() {
-  const token = (await cookies()).get(cookieName)?.value;
-  if (!token) return null;
-  const response = await auth("user", {
-    headers: { Authorization: "Bearer " + token },
+  const jar = await cookies();
+  const token = jar.get(cookieName)?.value;
+  if (token) {
+    const response = await auth("user", {
+      headers: { Authorization: "Bearer " + token },
+    });
+    if (response.ok) {
+      const { id } = await response.json();
+      const role = typeof id === "string" ? await roleFor(id) : null;
+      return role ? { id: id as string, role } : null;
+    }
+    if (![401, 403].includes(response.status))
+      throw new Error("Auth verification failed upstream");
+  }
+  const refresh = jar.get(refreshCookie)?.value;
+  if (!refresh) return null;
+  const response = await auth("token?grant_type=refresh_token", {
+    method: "POST",
+    body: JSON.stringify({ refresh_token: refresh }),
   });
-  if ([401, 403].includes(response.status)) return null;
-  if (!response.ok) throw new Error("Auth verification failed upstream");
-  const { id } = await response.json();
-  if (typeof id !== "string") return null;
-  const role = await roleFor(id);
-  return role ? { id: id as string, role } : null;
+  if ([400, 401, 403].includes(response.status)) return null;
+  if (!response.ok) throw new Error("Auth refresh failed upstream");
+  const session: Session = await response.json();
+  if (
+    !session.access_token ||
+    !session.user?.id ||
+    (await roleFor(session.user.id)) !== "admin"
+  )
+    return null;
+  await saveSession(session, "admin");
+  return { id: session.user.id, role: "admin" as const };
 }
 
 export async function endStaffSession() {
   const jar = await cookies();
-  // Only this browser signs out. The account is shared across courts.
+  const token = jar.get(cookieName)?.value;
   jar.delete(cookieName);
+  jar.delete(refreshCookie);
+  // Local scope leaves other courts signed in to the shared account.
+  if (token) {
+    await auth("logout?scope=local", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + token },
+    }).catch(() => null);
+  }
 }
 
 export type Confirmation = {
@@ -111,19 +177,20 @@ export type Confirmation = {
   error?: string;
 };
 
-export async function confirmLeagueScore(
+export async function saveMatchScore(
   id: string,
   input: {
     fixture: string;
     requestId: string;
     teamA: string;
     teamB: string;
-    a: number;
-    b: number;
+    sets: SetScore[];
+    expected?: number;
+    reason?: string;
   },
 ): Promise<Confirmation> {
   const { rows } = await staffDatabase().query(
-    "select mdvt.confirm_league_score($1,$2,$3,$4,$5,$6,$7,$8) result",
+    "select mdvt.save_match_score($1,$2,$3,$4,$5,$6,$7,$8,$9) result",
     [
       edition,
       input.fixture,
@@ -131,8 +198,9 @@ export async function confirmLeagueScore(
       input.requestId,
       input.teamA,
       input.teamB,
-      input.a,
-      input.b,
+      JSON.stringify(input.sets),
+      input.expected,
+      input.reason,
     ],
   );
   return rows[0].result;
