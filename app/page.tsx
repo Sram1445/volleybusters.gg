@@ -15,12 +15,17 @@ async function Board({ searchParams }: PageProps<"/">) {
       ? query.court
       : "";
   const snapshot = await getDivision(division).catch(() => null);
+  const view =
+    query.view === "standings" || query.view === "knockouts"
+      ? query.view
+      : "schedule";
   return (
     <ScheduleBoard
       key={division + ":" + court}
       division={division}
       initial={snapshot}
       initialCourt={court}
+      view={view}
       loadedAt={Date.now()}
     />
   );

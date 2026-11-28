@@ -551,10 +551,6 @@ td {
   border-radius: 5px;
   background: white;
 }
-.standings summary {
-  cursor: pointer;
-  font-weight: 600;
-}
 .standings p,
 .standings-scroll {
   margin-top: 0.65rem;
@@ -589,4 +585,94 @@ td {
     sans-serif;
   letter-spacing: normal;
   text-transform: none;
+}
+.view-bar {
+  margin: 1rem 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.standings table {
+  min-width: 42rem;
+  font-variant-numeric: tabular-nums;
+}
+.knockouts {
+  margin-top: 1.5rem;
+}
+.bracket-rounds {
+  margin-top: 1rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 1rem;
+}
+.bracket-round h3 {
+  font-size: 1.35rem;
+  padding: 0.6rem 0.75rem;
+  color: white;
+  background: var(--ink);
+  border-radius: 5px;
+}
+.bracket-round ul {
+  list-style: none;
+  padding: 0;
+  margin: 0.65rem 0 0;
+  display: grid;
+  gap: 0.65rem;
+}
+.bracket-match {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  overflow: hidden;
+}
+.bracket-match p {
+  padding: 0.55rem 0.75rem;
+  background: #e7eee6;
+  color: var(--muted);
+  font-size: 0.825rem;
+}
+.bracket-match div {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.55rem 0.75rem;
+  font-weight: 600;
+  border-top: 1px solid var(--line);
+}
+.confirmation {
+  max-width: 37rem;
+}
+.confirmation h1 {
+  margin-bottom: 1rem;
+}
+.confirmation p {
+  color: var(--muted);
+}
+.confirmation-score {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-weight: 600;
+}
+.confirmation-score div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1rem;
+}
+.confirmation-score div + div {
+  border-top: 1px solid var(--line);
+}
+.home-button {
+  display: inline-flex;
+  margin-top: 1.25rem;
+  min-height: 44px;
+  align-items: center;
+  padding: 0.6rem 1rem;
+  border-radius: 5px;
+  background: var(--ink);
+  color: white;
+  font-weight: 600;
+  text-decoration: none;
 }

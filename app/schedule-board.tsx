@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ProvisionalStandings } from "./provisional-standings";
+import { KnockoutBracket } from "./knockout-bracket";
 import { useEffect, useState } from "react";
 import { ChevronDown, RefreshCw } from "lucide-react";
 import {
@@ -23,6 +24,7 @@ type Props = {
   division: Division;
   initial: Snapshot | null;
   initialCourt: string;
+  view: "schedule" | "standings" | "knockouts";
   loadedAt: number;
 };
 
@@ -30,6 +32,7 @@ export function ScheduleBoard({
   division,
   initial,
   initialCourt,
+  view,
   loadedAt,
 }: Props) {
   const [snapshot, setSnapshot] = useState(initial);
@@ -114,7 +117,11 @@ export function ScheduleBoard({
                 aria-current={name === division ? "page" : undefined}
                 href={{
                   pathname: "/",
-                  query: court ? { division: name, court } : { division: name },
+                  query: {
+                    division: name,
+                    ...(court && { court }),
+                    ...(view !== "schedule" && { view }),
+                  },
                 }}
               >
                 {name}
@@ -122,113 +129,154 @@ export function ScheduleBoard({
             ))}
           </nav>
         </div>
-        <label className="court-filter">
-          <span className="label">Court</span>
-          <span className="select-wrap">
-            <select value={court} onChange={(e) => filterCourt(e.target.value)}>
-              <option value="">All courts</option>
-              {Array.from({ length: 9 }, (_, i) => (
-                <option key={i} value={i + 1}>
-                  Court {i + 1}
-                </option>
-              ))}
-            </select>
-            <ChevronDown aria-hidden="true" />
-          </span>
-        </label>
-      </section>
-      {snapshot && <ProvisionalStandings fixtures={snapshot.fixtures} />}
-      <section aria-labelledby="division-heading" className="matches">
-        <div className="section-top">
-          <div>
-            <h2 id="division-heading">{division} division</h2>
-            <p className="counts">
-              {snapshot
-                ? `${league} league ${league === 1 ? "match" : "matches"} · ${matches.length - league} playoff ${matches.length - league === 1 ? "slot" : "slots"}`
-                : "Schedule unavailable"}
-              <span className="mobile-only"> · Central time</span>
-            </p>
-          </div>
-          <span className="refresh">
-            <RefreshCw aria-hidden="true" />
-            Refreshes every 10s
-          </span>
-        </div>
-        {failed && (
-          <p role="status" className="notice">
-            {snapshot
-              ? "Showing the schedule last checked at " +
-                lastChecked(checked) +
-                " CT. "
-              : "Could not load the schedule. "}
-            Retrying automatically.
-          </p>
+        {view === "schedule" && (
+          <label className="court-filter">
+            <span className="label">Court</span>
+            <span className="select-wrap">
+              <select
+                value={court}
+                onChange={(e) => filterCourt(e.target.value)}
+              >
+                <option value="">All courts</option>
+                {Array.from({ length: 9 }, (_, i) => (
+                  <option key={i} value={i + 1}>
+                    Court {i + 1}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown aria-hidden="true" />
+            </span>
+          </label>
         )}
-        {snapshot &&
-          (matches.length > 0 ? (
-            <div className="table-wrap">
-              <table>
-                <caption className="sr">
-                  {division} fixtures in venue local time, America/Chicago
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col">
-                      Time <abbr title="Central Time">CT</abbr>
-                    </th>
-                    <th scope="col">Court</th>
-                    <th scope="col">Matchup</th>
-                    <th scope="col">Round</th>
-                    <th scope="col">Referee</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {matches.map((f) => (
-                    <tr key={f.key}>
-                      <td className="time">
-                        <strong>{venueTime(f.start)}</strong>
-                        <small>to {venueTime(f.end)}</small>
-                      </td>
-                      <td className="court-cell">
-                        <span className="court-number">
-                          <span className="mobile-only">Court </span>
-                          {f.court}
-                        </span>
-                      </td>
-                      <td className="opponents">
-                        <span>{f.side_a}</span>
-                        <span className="versus">vs</span>
-                        <span>{f.side_b}</span>
-                        {f.score && (
-                          <small className="source">
-                            Final {f.score.a}–{f.score.b} · {f.score.winner} won
-                          </small>
-                        )}
-                        {f.source === "approved_reconstruction" && (
-                          <small className="source">
-                            Court 9 reconstruction
-                          </small>
-                        )}
-                      </td>
-                      <td className="round">
-                        <span>{f.round}</span>
-                      </td>
-                      <td className="referee">
-                        <b className="mobile-only">Referee · </b>
-                        {f.referee || "Unknown"}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <div className="empty">
-              <h3>No matches on Court {court}</h3>
-              <button onClick={() => filterCourt("")}>Show all courts</button>
-            </div>
-          ))}
       </section>
+      <div className="view-bar">
+        <nav className="division-options" aria-label="Division views">
+          {(
+            [
+              ["schedule", "Schedule"],
+              ["standings", "League standings"],
+              ["knockouts", "Knockout bracket"],
+            ] as const
+          ).map(([id, label]) => (
+            <Link
+              key={id}
+              prefetch={false}
+              scroll={false}
+              aria-current={id === view ? "page" : undefined}
+              href={{
+                pathname: "/",
+                query: {
+                  division,
+                  ...(court && { court }),
+                  ...(id !== "schedule" && { view: id }),
+                },
+              }}
+            >
+              {label}
+            </Link>
+          ))}
+        </nav>
+        <span className="refresh">
+          <RefreshCw aria-hidden="true" />
+          Refreshes every 10s
+        </span>
+      </div>
+      {failed && (
+        <p role="status" className="notice">
+          {snapshot
+            ? "Showing the schedule last checked at " +
+              lastChecked(checked) +
+              " CT. "
+            : "Could not load the schedule. "}
+          Retrying automatically.
+        </p>
+      )}
+      {snapshot && view === "standings" && (
+        <ProvisionalStandings fixtures={snapshot.fixtures} />
+      )}
+      {snapshot && view === "knockouts" && (
+        <KnockoutBracket fixtures={snapshot.fixtures} />
+      )}
+      {view === "schedule" && (
+        <section aria-labelledby="division-heading" className="matches">
+          <div className="section-top">
+            <div>
+              <h2 id="division-heading">{division} division</h2>
+              <p className="counts">
+                {snapshot
+                  ? `${league} league ${league === 1 ? "match" : "matches"} · ${matches.length - league} playoff ${matches.length - league === 1 ? "slot" : "slots"}`
+                  : "Schedule unavailable"}
+                <span className="mobile-only"> · Central time</span>
+              </p>
+            </div>
+          </div>
+          {snapshot &&
+            (matches.length > 0 ? (
+              <div className="table-wrap">
+                <table>
+                  <caption className="sr">
+                    {division} fixtures in venue local time, America/Chicago
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">
+                        Time <abbr title="Central Time">CT</abbr>
+                      </th>
+                      <th scope="col">Court</th>
+                      <th scope="col">Matchup</th>
+                      <th scope="col">Round</th>
+                      <th scope="col">Referee</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {matches.map((f) => (
+                      <tr key={f.key}>
+                        <td className="time">
+                          <strong>{venueTime(f.start)}</strong>
+                          <small>to {venueTime(f.end)}</small>
+                        </td>
+                        <td className="court-cell">
+                          <span className="court-number">
+                            <span className="mobile-only">Court </span>
+                            {f.court}
+                          </span>
+                        </td>
+                        <td className="opponents">
+                          <span>{f.side_a}</span>
+                          <span className="versus">vs</span>
+                          <span>{f.side_b}</span>
+                          {f.score && (
+                            <small className="source">
+                              Final {f.score.a}–{f.score.b} · {f.score.winner}{" "}
+                              won
+                            </small>
+                          )}
+                          {f.source === "approved_reconstruction" && (
+                            <small className="source">
+                              Court 9 reconstruction
+                            </small>
+                          )}
+                        </td>
+                        <td className="round">
+                          <span>{f.round}</span>
+                        </td>
+                        <td className="referee">
+                          <b className="mobile-only">Referee · </b>
+                          {f.referee || "Unknown"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className="empty">
+                <h3>No matches on Court {court}</h3>
+                <button onClick={() => filterCourt("")}>Show all courts</button>
+              </div>
+            ))}
+        </section>
+      )}
     </>
   );
 }
