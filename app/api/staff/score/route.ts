@@ -1,7 +1,8 @@
 import { revalidateTag } from "next/cache";
 import { divisionTag } from "../../../../lib/public-schedule";
 import {
-  confirmLeagueScore,
+  endStaffSession,
+  saveMatchScore,
   sameOrigin,
   staffUser,
 } from "../../../../lib/staff";
@@ -18,11 +19,6 @@ export async function POST(request: Request) {
         { error: "Sign in again to confirm the score." },
         { status: 401, headers },
       );
-    if (actor.role !== "referee")
-      return Response.json(
-        { error: "A referee account is required." },
-        { status: 403, headers },
-      );
     const body = await request.json().catch(() => null);
     if (
       !body ||
@@ -34,16 +30,36 @@ export async function POST(request: Request) {
       typeof body.teamB !== "string" ||
       body.teamA.length > 200 ||
       body.teamB.length > 200 ||
-      ![body.a, body.b].every(
-        (p) => Number.isInteger(p) && p >= 0 && p <= 32767,
-      )
+      !Array.isArray(body.sets) ||
+      body.sets.length < 1 ||
+      body.sets.length > 3 ||
+      !body.sets.every(
+        (set: { a?: number; b?: number } | null) =>
+          set &&
+          [set.a, set.b].every(
+            (p) =>
+              typeof p === "number" &&
+              Number.isInteger(p) &&
+              p >= 0 &&
+              p <= 32767,
+          ),
+      ) ||
+      (body.expected !== undefined &&
+        (!Number.isInteger(body.expected) ||
+          body.expected < 0 ||
+          body.expected > 2147483647)) ||
+      (body.reason !== undefined &&
+        (typeof body.reason !== "string" || body.reason.length > 500))
     ) {
       return Response.json(
-        { error: "Review both teams and enter two whole-number scores." },
+        {
+          error:
+            "Review both teams and enter whole-number scores for all sets.",
+        },
         { status: 400, headers },
       );
     }
-    const result = await confirmLeagueScore(actor.id, body);
+    const result = await saveMatchScore(actor.id, body);
     if (result.status === 200 && result.division) {
       try {
         revalidateTag(divisionTag(result.division), { expire: 0 });
@@ -51,6 +67,8 @@ export async function POST(request: Request) {
         /* Hard cache expiry and the durable pending marker permit recovery. */
       }
     }
+    if (result.status === 200 && actor.role === "referee")
+      await endStaffSession();
     return Response.json(result, { status: result.status, headers });
   } catch {
     return Response.json(

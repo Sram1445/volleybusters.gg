@@ -12,8 +12,19 @@ export function isDivision(value: unknown): value is Division {
   return divisions.some((division) => division === value);
 }
 
+export type SetScore = { a: number; b: number };
+export type MatchScore = SetScore & {
+  winner: string;
+  bonus?: boolean;
+  revision?: number;
+  sets?: SetScore[];
+};
+
 export type Fixture = {
-  score?: { a: number; b: number; winner: string; bonus?: boolean };
+  score?: MatchScore;
+  feederA?: string;
+  feederB?: string;
+  ready?: boolean;
   key: string;
   court: number;
   start: string;
@@ -30,6 +41,7 @@ export type Snapshot = {
   division: Division;
   revision: number;
   fixtures: Fixture[];
+  published_at?: string | null;
 };
 
 export function venueTime(value: string) {

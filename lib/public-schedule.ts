@@ -23,7 +23,7 @@ export async function getCommittedDivision(
 ): Promise<Snapshot> {
   pool ??= makePool();
   const { rows } = await pool.query<Snapshot>(
-    "select division,revision,fixtures from mdvt.public_division where edition=$1 and division=$2",
+    "select division,revision,fixtures,published_at::text from mdvt.public_division where edition=$1 and division=$2",
     [edition, division],
   );
   if (!rows[0]) throw new Error("Schedule has not been imported.");

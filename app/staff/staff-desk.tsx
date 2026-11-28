@@ -1,14 +1,16 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
 import {
   divisions,
   venueTime,
   type Division,
+  type Fixture,
+  type SetScore,
   type Snapshot,
 } from "../../lib/schedule";
 import type { Confirmation } from "../../lib/staff";
+import { BracketPublisher } from "./bracket-publisher";
 
 type Role = "referee" | "admin" | null;
 type Draft = {
@@ -16,21 +18,80 @@ type Draft = {
   requestId: string;
   teamA: string;
   teamB: string;
-  a: number;
-  b: number;
+  sets: SetScore[];
+  expected?: number;
+  reason?: string;
 };
 
+function ScoreFields({ fixture }: { fixture: Fixture }) {
+  const previous =
+    fixture.score?.sets ?? (fixture.score ? [fixture.score] : []);
+  const league = fixture.round === "League";
+  const [setCount, setSetCount] = useState(previous.length || (league ? 1 : 2));
+  return (
+    <>
+      {!league && (
+        <label>
+          Sets played
+          <select
+            value={setCount}
+            onChange={(event) => setSetCount(Number(event.target.value))}
+          >
+            <option value={2}>Two sets</option>
+            <option value={3}>Three sets</option>
+          </select>
+        </label>
+      )}
+      {Array.from({ length: setCount }, (_, index) => (
+        <fieldset className="staff-set" key={index}>
+          <legend>Set {index + 1}</legend>
+          <label>
+            {fixture.side_a}
+            <input
+              name={"a" + index}
+              type="number"
+              inputMode="numeric"
+              min="0"
+              max={league ? 27 : 32767}
+              defaultValue={previous[index]?.a}
+              required
+            />
+          </label>
+          <label>
+            {fixture.side_b}
+            <input
+              name={"b" + index}
+              type="number"
+              inputMode="numeric"
+              min="0"
+              max={league ? 27 : 32767}
+              defaultValue={previous[index]?.b}
+              required
+            />
+          </label>
+        </fieldset>
+      ))}
+      {fixture.score && (
+        <label>
+          Reason for correction
+          <input name="reason" required maxLength={500} />
+        </label>
+      )}
+      <button>{fixture.score ? "Review correction" : "Review score"}</button>
+    </>
+  );
+}
+
 export function StaffDesk() {
-  const router = useRouter();
   const [role, setRole] = useState<Role>();
   const [message, setMessage] = useState("");
+  const [saved, setSaved] = useState("");
   const [busy, setBusy] = useState(false);
-  const [openingConfirmation, setOpeningConfirmation] = useState(false);
   const [division, setDivision] = useState<Division>("Silver");
   const [snapshot, setSnapshot] = useState<Snapshot>();
   const [fixtureKey, setFixtureKey] = useState("");
   const [draft, setDraft] = useState<Draft>();
-  const [confirmed, setConfirmed] = useState<Confirmation["score"]>();
+  const [reload, setReload] = useState(0);
   const fixture = snapshot?.fixtures.find((match) => match.key === fixtureKey);
 
   async function session() {
@@ -48,22 +109,32 @@ export function StaffDesk() {
   }, []);
 
   useEffect(() => {
-    if (role !== "referee") return;
+    if (!role) return;
     const query = new AbortController();
-    void fetch("/api/schedule/" + division, {
+    void fetch("/api/staff/board/" + division, {
       signal: query.signal,
       cache: "no-store",
     })
       .then(async (response) => {
+        if (response.status === 401) {
+          if (!query.signal.aborted) setRole(null);
+          return;
+        }
         if (!response.ok) throw new Error();
-        setSnapshot(await response.json());
+        const data: Snapshot = await response.json();
+        if (!query.signal.aborted)
+          setSnapshot((current) =>
+            current?.division === division && current.revision > data.revision
+              ? current
+              : data,
+          );
       })
       .catch(() => {
         if (!query.signal.aborted)
           setMessage("Schedule unavailable. Reload to try again.");
       });
     return () => query.abort();
-  }, [division, role]);
+  }, [division, role, reload]);
 
   async function login(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -94,29 +165,33 @@ export function StaffDesk() {
     try {
       const response = await fetch("/api/staff/session", { method: "DELETE" });
       if (!response.ok) throw new Error();
-      setDraft(undefined);
-      setConfirmed(undefined);
-      setRole(null);
-      setMessage("");
+      window.location.replace("/");
     } catch {
       setMessage("Sign-out failed. Try again.");
-    } finally {
       setBusy(false);
     }
   }
 
   function review(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!fixture || fixture.score) return;
+    if (!fixture || (fixture.score && role !== "admin")) return;
     const form = new FormData(event.currentTarget);
+    const sets = Array.from({ length: 3 }, (_, index) => ({
+      a: form.get("a" + index),
+      b: form.get("b" + index),
+    }))
+      .filter((set) => set.a !== null && set.b !== null)
+      .map((set) => ({ a: Number(set.a), b: Number(set.b) }));
     setMessage("");
+    setSaved("");
     setDraft({
       fixture: fixture.key,
       requestId: crypto.randomUUID(),
       teamA: fixture.side_a,
       teamB: fixture.side_b,
-      a: Number(form.get("pointsA")),
-      b: Number(form.get("pointsB")),
+      sets,
+      expected: fixture.score?.revision,
+      reason: String(form.get("reason") ?? "").trim(),
     });
   }
 
@@ -131,20 +206,22 @@ export function StaffDesk() {
         body: JSON.stringify(draft),
       });
       const result: Confirmation = await response.json();
-      if (response.ok && result.score && result.division) {
-        setOpeningConfirmation(true);
-        router.replace(
-          `/staff/confirmation/${result.division}/${draft.fixture}`,
-        );
-        return;
+      if (response.status === 401) {
+        setRole(null);
+        setDraft(undefined);
       }
-      if (response.status === 401) setRole(null);
-      if (result.score && response.status === 409) {
-        setConfirmed(result.score);
+      if (result.score && response.ok && result.division) {
+        if (role === "referee") {
+          window.location.replace(
+            `/staff/confirmation/${result.division}/${draft.fixture}`,
+          );
+          return;
+        }
         setSnapshot(
           (current) =>
             current && {
               ...current,
+              revision: result.revision ?? current.revision,
               fixtures: current.fixtures.map((match) =>
                 match.key === draft.fixture
                   ? { ...match, score: result.score }
@@ -152,10 +229,20 @@ export function StaffDesk() {
               ),
             },
         );
+        setSaved(
+          draft.expected === undefined
+            ? "Score confirmed and locked."
+            : "Correction saved.",
+        );
         setDraft(undefined);
-      }
-      if (!response.ok)
+        setReload((value) => value + 1);
+      } else {
         setMessage(result.error || "Confirmation failed. Try again.");
+        if (response.status === 409) {
+          setDraft(undefined);
+          setReload((value) => value + 1);
+        }
+      }
     } catch {
       setMessage("Connection interrupted. Retry this confirmation.");
     } finally {
@@ -163,17 +250,10 @@ export function StaffDesk() {
     }
   }
 
-  if (openingConfirmation) {
-    return (
-      <p className="staff-panel" role="status">
-        Opening score confirmation…
-      </p>
-    );
-  }
-
   return (
     <div className="staff-panel">
       {message && <p role="alert">{message}</p>}
+      {saved && <p role="status">{saved}</p>}
       {role === undefined && <p role="status">Checking staff session…</p>}
       {role === null && (
         <form onSubmit={login} className="staff-form">
@@ -194,116 +274,115 @@ export function StaffDesk() {
         </form>
       )}
       {role && (
-        <button disabled={busy} onClick={logout}>
-          Sign out
-        </button>
-      )}
-      {role === "admin" && (
-        <p>Signed in as an admin. League scores are entered by referees.</p>
-      )}
-      {role === "referee" && (
-        <section className="staff-form" aria-label="League score entry">
-          <label>
-            Division
-            <select
-              value={division}
-              disabled={busy || !!draft}
-              onChange={(event) => {
-                setDivision(event.target.value as Division);
-                setSnapshot(undefined);
-                setFixtureKey("");
-                setConfirmed(undefined);
-                setMessage("");
-              }}
-            >
-              {divisions.map((name) => (
-                <option key={name}>{name}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            League match
-            <select
-              value={fixtureKey}
-              disabled={busy || !!draft || !snapshot}
-              onChange={(event) => {
-                setFixtureKey(event.target.value);
-                setConfirmed(undefined);
-                setMessage("");
-              }}
-            >
-              <option value="">Choose a match</option>
-              {snapshot?.fixtures
-                .filter((match) => match.round === "League")
-                .map((match) => (
-                  <option key={match.key} value={match.key}>
+        <>
+          <div className="staff-actions">
+            <p>Signed in as {role}</p>
+            <button disabled={busy} onClick={logout}>
+              Sign out
+            </button>
+          </div>
+          <section className="staff-form" aria-label="Match score entry">
+            <label>
+              Division
+              <select
+                value={division}
+                disabled={busy || !!draft}
+                onChange={(event) => {
+                  setDivision(event.target.value as Division);
+                  setSnapshot(undefined);
+                  setFixtureKey("");
+                  setMessage("");
+                  setSaved("");
+                }}
+              >
+                {divisions.map((name) => (
+                  <option key={name}>{name}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Match
+              <select
+                value={fixtureKey}
+                disabled={busy || !!draft || !snapshot}
+                onChange={(event) => {
+                  setFixtureKey(event.target.value);
+                  setMessage("");
+                  setSaved("");
+                }}
+              >
+                <option value="">Choose a match</option>
+                {snapshot?.fixtures.map((match) => (
+                  <option
+                    key={match.key}
+                    value={match.key}
+                    disabled={
+                      !match.score && match.round !== "League" && !match.ready
+                    }
+                  >
                     {venueTime(match.start)} · Court {match.court} ·{" "}
                     {match.side_a} vs {match.side_b}
                     {match.score ? " (confirmed)" : ""}
                   </option>
                 ))}
-            </select>
-          </label>
-          {(confirmed ?? fixture?.score) && (
-            <p role="status">
-              <strong>Official score</strong> {(confirmed ?? fixture?.score)?.a}
-              –{(confirmed ?? fixture?.score)?.b} ·{" "}
-              {(confirmed ?? fixture?.score)?.winner} won
-            </p>
-          )}
-          {fixture && !fixture.score && !confirmed && (
-            <form
-              key={fixture.key}
-              className="staff-form"
-              onSubmit={review}
-              hidden={!!draft}
-            >
-              <label>
-                {fixture.side_a}
-                <input
-                  name="pointsA"
-                  type="number"
-                  inputMode="numeric"
-                  min="0"
-                  max="27"
-                  required
-                />
-              </label>
-              <label>
-                {fixture.side_b}
-                <input
-                  name="pointsB"
-                  type="number"
-                  inputMode="numeric"
-                  min="0"
-                  max="27"
-                  required
-                />
-              </label>
-              <button>Review score</button>
-            </form>
-          )}
-          {draft && (
-            <div className="staff-form">
-              <h2>Review final score</h2>
+              </select>
+            </label>
+            {fixture?.score && (
               <p>
-                {draft.teamA} {draft.a}–{draft.b} {draft.teamB}
+                <strong>Official score</strong> {fixture.score.a}–
+                {fixture.score.b} · {fixture.score.winner} won
               </p>
-              <p>
-                Confirm with both captains. Confirmation publishes and locks the
-                result.
-              </p>
-              <div className="staff-actions">
-                <button disabled={busy} onClick={confirm}>
-                  Confirm and lock
-                </button>
-                <button disabled={busy} onClick={() => setDraft(undefined)}>
-                  Edit score
-                </button>
+            )}
+            {fixture && (!fixture.score || role === "admin") && (
+              <form
+                key={fixture.key + ":" + fixture.score?.revision}
+                onSubmit={review}
+                className="staff-form"
+                hidden={!!draft}
+              >
+                <ScoreFields fixture={fixture} />
+              </form>
+            )}
+            {draft && (
+              <div className="staff-form">
+                <h2>
+                  {draft.expected === undefined
+                    ? "Review final score"
+                    : "Review score correction"}
+                </h2>
+                <p>
+                  {draft.teamA} vs {draft.teamB}
+                </p>
+                <ol>
+                  {draft.sets.map((set, index) => (
+                    <li key={index}>
+                      {set.a}–{set.b}
+                    </li>
+                  ))}
+                </ol>
+                {draft.reason && <p>Reason · {draft.reason}</p>}
+                <p>Confirm the result with both captains.</p>
+                <div className="staff-actions">
+                  <button disabled={busy} onClick={confirm}>
+                    {draft.expected === undefined
+                      ? "Confirm and lock"
+                      : "Save correction"}
+                  </button>
+                  <button disabled={busy} onClick={() => setDraft(undefined)}>
+                    Edit score
+                  </button>
+                </div>
               </div>
-            </div>
+            )}
+          </section>
+          {role === "admin" && snapshot && !draft && (
+            <BracketPublisher
+              key={division}
+              snapshot={snapshot}
+              published={() => setReload((value) => value + 1)}
+            />
           )}
-        </section>
+        </>
       )}
     </div>
   );

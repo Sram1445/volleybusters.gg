@@ -601,12 +601,6 @@ td {
 .knockouts {
   margin-top: 1.5rem;
 }
-.bracket-rounds {
-  margin-top: 1rem;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-  gap: 1rem;
-}
 .bracket-round h3 {
   font-size: 1.35rem;
   padding: 0.6rem 0.75rem;
@@ -675,4 +669,72 @@ td {
   color: white;
   font-weight: 600;
   text-decoration: none;
+}
+.brand {
+  text-decoration: none;
+}
+
+.staff-set,
+.staff-bracket fieldset {
+  min-inline-size: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.75rem 1rem 1rem;
+}
+.staff-set {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.staff-set legend,
+.staff-bracket legend {
+  font-weight: 600;
+  padding-inline: 0.35rem;
+}
+.staff-bracket {
+  margin-top: 2rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+}
+.knockouts > p {
+  margin-top: 0.4rem;
+  color: var(--muted);
+}
+.bracket-scroll {
+  overflow-x: auto;
+  padding: 4px 4px 1rem;
+}
+.bracket-rounds {
+  margin-top: 1rem;
+  position: relative;
+  display: flex;
+  gap: 2.75rem;
+  width: max-content;
+}
+.bracket-round {
+  width: clamp(12.5rem, 20vw, 16rem);
+  display: flex;
+  flex-direction: column;
+}
+.bracket-round ul {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+}
+.bracket-match {
+  position: relative;
+  z-index: 1;
+}
+.bracket-lines {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: #527a67;
+  stroke-width: 2;
+}
+.bracket-winner {
+  background: #e7f0dc;
 }

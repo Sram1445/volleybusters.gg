@@ -195,7 +195,10 @@ export function ScheduleBoard({
         <ProvisionalStandings fixtures={snapshot.fixtures} />
       )}
       {snapshot && view === "knockouts" && (
-        <KnockoutBracket fixtures={snapshot.fixtures} />
+        <KnockoutBracket
+          fixtures={snapshot.fixtures}
+          published={Boolean(snapshot.published_at)}
+        />
       )}
       {view === "schedule" && (
         <section aria-labelledby="division-heading" className="matches">

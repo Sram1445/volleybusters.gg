@@ -36,10 +36,10 @@ export default function Page(props: PageProps<"/">) {
     <>
       <header className="mast">
         <div className="shell mast-inner">
-          <div className="brand">
+          <Link href="/" className="brand" aria-label="MDVT home">
             <Volleyball aria-hidden="true" />
             <strong>MDVT</strong>
-          </div>
+          </Link>
           <span className="brand-name">
             Minnesota Desi
             <br />
