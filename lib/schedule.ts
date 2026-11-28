@@ -13,6 +13,7 @@ export function isDivision(value: unknown): value is Division {
 }
 
 export type Fixture = {
+  score?: { a: number; b: number; winner: string; bonus?: boolean };
   key: string;
   court: number;
   start: string;

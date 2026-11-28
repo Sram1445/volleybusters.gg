@@ -73,6 +73,33 @@ Use a separate Supabase project for previews. Vercel environment variables selec
 | `IMPORT_DATABASE_URL` | Migration and import credential used by the CLI. Locally it defaults to `DATABASE_URL`. Keep the privileged URL out of the deployed app. |
 | `SCHEDULE_APP_ORIGIN`, `INVALIDATION_SECRET` | For an online import set the app origin on the importer and the same secret on importer and server. Use HTTPS on hosted deployments. |
 
-Apply migrations and import using an owner connection for the selected database. For the hosted runtime, provision a dedicated PostgreSQL login and grant it only `USAGE ON SCHEMA mdvt` and `SELECT ON mdvt.public_division`. Keep the schema outside Supabase's exposed Data API schemas. All table writes are private to the importer in this release. Staff authentication belongs to the scoring PR.
+Apply migrations and import using an owner connection for the selected database. For the hosted public runtime, provision a dedicated PostgreSQL login and grant it only `USAGE ON SCHEMA mdvt` and `SELECT ON mdvt.public_division`. Keep the schema outside Supabase's exposed Data API schemas.
 
 The server reads one ordered projection and shares it through a Next.js remote cache keyed by environment, edition and division. The browser polls every 10 seconds while visible and filters courts locally. A successful online import expires each affected division tag. An offline import leaves a pending invalidation that the next import can deliver. Cached projections also have a 10-second hard expiry. [Approved design](docs/system-design.md)
+
+## Staff sign-in and scoring
+
+Use the matching Supabase Auth project for each deployment. For local staff sign-in, run a local Supabase Auth stack and use its URL and publishable key. Disable public signup and provision the users from Auth administration. The shared referee logs in as `referee`, which the server maps to the provisioned `REFEREE_AUTH_EMAIL`. Each admin signs in using their own provisioned email. Set referee and admin passwords in Auth and share them through your organizer's credential channel. After importing the edition, bind the provisioned Auth user UUIDs to the edition as the database owner.
+
+```sql
+insert into mdvt.staff_grant (edition, user_id, role)
+values ('mdvt-2026', '<referee-auth-user-uuid>', 'referee'),
+       ('mdvt-2026', '<admin-auth-user-uuid>', 'admin');
+
+grant usage on schema mdvt to mdvt_staff_runtime;
+grant execute on function mdvt.staff_role(text,uuid) to mdvt_staff_runtime;
+grant execute on function mdvt.confirm_league_score(text,text,uuid,uuid,text,text,integer,integer) to mdvt_staff_runtime;
+```
+
+Provision `mdvt_staff_runtime` as a separate login without table privileges or membership in an owner role. Set these server-only variables in the corresponding deployment.
+
+| Variable | Purpose |
+| --- | --- |
+| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | Supabase Auth endpoint and project key. Hosted endpoints must match the environment's configured Supabase project reference. |
+| `REFEREE_AUTH_EMAIL` | Supabase Auth email linked to the visible `referee` username. |
+| `STAFF_DATABASE_URL` | Connection for the limited staff runtime login. Use the same edition database as the public projection. |
+| `STAFF_APP_ORIGIN` | Exact browser origin if a proxy changes the URL the application observes. Use the HTTPS origin for hosted environments. |
+
+Open **Staff sign-in** from the schedule. A referee reviews the two opponents and their set scores before confirming a locked result. Confirmation responses include the committed score. The public schedule picks it up on the next division poll. Staff sessions use the Auth access token lifetime. When it expires, sign in again to retry a pending confirmation.
+
+League entry remains gated per division until the organizer confirms that a capped set ends at the cap with a one-point margin. Once confirmed, the database owner can set `cap_confirmed=true` on the relevant `mdvt.league_rule` rows for the edition. Use test fixtures and test accounts to exercise score submission. Vitest verifies the database permission boundary, capped endpoints and concurrent confirmation. Playwright uses a local Supabase Auth test double to check the browser workflow and public refresh.

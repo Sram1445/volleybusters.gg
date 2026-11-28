@@ -1,9 +1,11 @@
 import pg from "pg";
 
-export function databaseTarget(write = false) {
+export function databaseTarget(write = false, connectionString?: string) {
   const env = process.env.SCHEDULE_ENV;
   const raw =
-    (write && process.env.IMPORT_DATABASE_URL) || process.env.DATABASE_URL;
+    connectionString ||
+    (write && process.env.IMPORT_DATABASE_URL) ||
+    process.env.DATABASE_URL;
   if (!raw || !env)
     throw new Error("Set DATABASE_URL and SCHEDULE_ENV for this environment.");
   const url = new URL(raw);
@@ -49,9 +51,9 @@ export function databaseTarget(write = false) {
   };
 }
 
-export function makePool(write = false) {
+export function makePool(write = false, connectionString?: string) {
   return new pg.Pool({
-    connectionString: databaseTarget(write).connectionString,
+    connectionString: databaseTarget(write, connectionString).connectionString,
     max: write ? 1 : 3,
     connectionTimeoutMillis: 5000,
     idleTimeoutMillis: 10000,

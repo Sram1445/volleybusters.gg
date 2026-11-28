@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ProvisionalStandings } from "./provisional-standings";
 import { useEffect, useState } from "react";
 import { ChevronDown, RefreshCw } from "lucide-react";
 import {
@@ -136,6 +137,7 @@ export function ScheduleBoard({
           </span>
         </label>
       </section>
+      {snapshot && <ProvisionalStandings fixtures={snapshot.fixtures} />}
       <section aria-labelledby="division-heading" className="matches">
         <div className="section-top">
           <div>
@@ -197,6 +199,11 @@ export function ScheduleBoard({
                         <span>{f.side_a}</span>
                         <span className="versus">vs</span>
                         <span>{f.side_b}</span>
+                        {f.score && (
+                          <small className="source">
+                            Final {f.score.a}–{f.score.b} · {f.score.winner} won
+                          </small>
+                        )}
                         {f.source === "approved_reconstruction" && (
                           <small className="source">
                             Court 9 reconstruction

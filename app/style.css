@@ -499,3 +499,94 @@ td {
     grid-template-columns: 80px 1fr auto;
   }
 }
+.staff-panel {
+  max-width: 38rem;
+  margin-top: 1.5rem;
+}
+.staff-form {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.staff-form[hidden] {
+  display: none;
+}
+.staff-form label {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 600;
+}
+.staff-form input,
+.staff-form select,
+.staff-panel button {
+  background: white;
+  color: var(--ink);
+  border: 1px solid #bacac1;
+  border-radius: 5px;
+  min-height: 44px;
+  padding: 0.6rem 0.8rem;
+  font: inherit;
+  max-width: 100%;
+}
+.staff-panel button {
+  width: fit-content;
+  cursor: pointer;
+}
+.staff-panel button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+.staff-panel select {
+  width: 100%;
+}
+.staff-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.standings {
+  margin-top: 1rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: white;
+}
+.standings summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.standings p,
+.standings-scroll {
+  margin-top: 0.65rem;
+}
+.standings-scroll {
+  overflow-x: auto;
+}
+.standings table {
+  display: table;
+}
+.standings thead {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+}
+.standings tbody {
+  display: table-row-group;
+}
+.standings tr {
+  display: table-row;
+}
+.standings td,
+.standings th {
+  padding: 0.5rem;
+}
+.standings tbody th {
+  background: none;
+  font:
+    600 0.875rem Inter,
+    Arial,
+    sans-serif;
+  letter-spacing: normal;
+  text-transform: none;
+}

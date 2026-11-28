@@ -24,6 +24,12 @@ export default defineConfig({
     { name: "mobile", use: { ...devices["Pixel 7"] } },
   ],
   webServer: {
+    env: {
+      STAFF_DATABASE_URL: databaseTarget().connectionString,
+      SUPABASE_URL: "http://127.0.0.1:3138",
+      SUPABASE_PUBLISHABLE_KEY: "test-auth-key",
+      REFEREE_AUTH_EMAIL: "referee@mdvt.test",
+    },
     command: "npm run start -- --hostname 127.0.0.1 --port 3137",
     url: "http://127.0.0.1:3137",
     reuseExistingServer: false,
