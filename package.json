@@ -1,0 +1,38 @@
+{
+  "name": "mdvt-tournament",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.14.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "next typegen && tsc --noEmit",
+    "migrate": "node --env-file-if-exists=.env.local --import tsx scripts/migrate.ts",
+    "import": "node --env-file-if-exists=.env.local --import tsx scripts/import.ts",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "next": "^16.0.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "pg": "^8.16.0",
+    "@fontsource/barlow-condensed": "^5.2.0",
+    "@fontsource/inter": "^5.2.0",
+    "lucide-react": "^0.577.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.0",
+    "@types/node": "^22.0.0",
+    "@types/pg": "^8.15.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "~5.9.3",
+    "tsx": "^4.20.0",
+    "vitest": "^4.0.0"
+  }
+}

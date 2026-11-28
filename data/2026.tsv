@@ -1,0 +1,122 @@
+key	division	court	start	end	round	side_a	side_b	referee	source	row
+C01-R01	Silver	1	08:30	09:00	League	Volleybusters	MN Goats	Jump Up High	court_sheet	1
+C01-R02	Silver	1	09:00	09:30	League	Jump Up High	Volleybusters	Team BM2 Siver	court_sheet	2
+C01-R03	Silver	1	09:30	10:00	League	Jump Up High	Court Kings	Lakeville Lions Blue	court_sheet	3
+C01-R04	Silver	1	10:00	10:30	League	Volleybusters	Court Kings	Cliff Gillies	court_sheet	4
+C01-R05	Silver	1	10:30	11:00	League	Volleybusters	Acers	Jump Up High	court_sheet	5
+C01-R06	Silver	1	11:00	11:30	League	Team BM2 Siver	Court Kings	Cliff Gillies	court_sheet	6
+C01-R07	Silver	1	11:30	12:00	League	Jump Up High	Cliff Gillies	Court Kings	court_sheet	7
+C01-R08	Silver	1	12:00	12:30	League	Jump Up High	Team BM2 Siver	Lakeville Lions Blue	court_sheet	8
+C01-R09	Beginner	1	12:30	12:55	League	Rise and Volley	ACERS - Beginners	Krazy Bulls	court_sheet	9
+C01-R10	Silver	1	13:00	14:00	Quarter-final	S4	S5	TBD - Organizers	court_sheet	10
+C01-R11	Silver	1	14:10	15:10	Quarter-final	S1	S8	TBD - Organizers	court_sheet	11
+C01-R12	Bronze	1	16:00	17:00	Quarter-final	B3	Winner B026	TBD - Organizers	court_sheet	12
+C01-R13	Silver	1	17:15	18:30	Semifinal	Winner S019	Winner S017	TBD - Organizers	court_sheet	13
+C01-R14	Silver	1	18:45	20:00	Final	Winner S021	Winner S022	TBD - Organizers	court_sheet	14
+C02-R01	Silver	2	08:30	09:00	League	Cliff Gillies	Lakeville Lions Blue	Team BM2 Siver	court_sheet	1
+C02-R02	Silver	2	09:00	09:30	League	Acers	Court Kings	MN Goats	court_sheet	2
+C02-R03	Silver	2	09:30	10:00	League	Team BM2 Siver	Cliff Gillies	Acers	court_sheet	3
+C02-R04	Silver	2	10:00	10:30	League	Team BM2 Siver	Lakeville Lions Blue	MN Goats	court_sheet	4
+C02-R05	Silver	2	10:30	11:00	League	Lakeville Lions Blue	MN Goats	Court Kings	court_sheet	5
+C02-R06	Silver	2	11:00	11:30	League	MN Goats	Acers	Volleybusters	court_sheet	6
+C02-R07	Silver	2	11:30	12:00	League	Lakeville Lions Blue	Acers	Volleybusters	court_sheet	7
+C02-R08	Silver	2	12:00	12:30	League	Cliff Gillies	MN Goats	Acers	court_sheet	8
+C02-R09	Beginner	2	12:35	13:00	League	G-Force	Everest Spikers	Zingers B	court_sheet	9
+C02-R10	Silver	2	13:00	14:00	Quarter-final	S2	S7	TBD - Organizers	court_sheet	10
+C02-R11	Silver	2	14:10	15:10	Quarter-final	S3	S6	TBD - Organizers	court_sheet	11
+C02-R12	Bronze	2	16:00	17:00	Quarter-final	B1	Winner B028	TBD - Organizers	court_sheet	12
+C02-R13	Silver	2	17:15	18:30	Semifinal	Winner S018	Winner S020	TBD - Organizers	court_sheet	13
+C03-R01	Bronze	3	08:30	09:00	League	MN Tuskers	Volley Smacks	Zingers A	court_sheet	1
+C03-R02	Bronze	3	09:00	09:30	League	MN Tuskers	MN Lions	Lakeville Lions Red	court_sheet	2
+C03-R03	Bronze	3	09:30	10:00	League	Volley Smacks	MN Lions	Acers Bronze	court_sheet	3
+C03-R04	Bronze	3	10:00	10:30	League	Zingers A	Volley Smacks	MN Tuskers	court_sheet	4
+C03-R05	Bronze	3	10:30	11:00	League	MN Tuskers	Zingers A	Volleybusters C	court_sheet	5
+C03-R06	Bronze	3	11:00	11:30	League	Zingers A	Lakeville Lions Red	SpikeMagic	court_sheet	6
+C03-R07	Bronze	3	11:30	12:00	League	Team FOM	SpikeMagic	MN Lions	court_sheet	7
+C03-R08	Bronze	3	12:00	12:30	League	MN Lions	Acers Bronze	Volley Smacks	court_sheet	8
+C03-R09	Beginner	3	12:40	13:05	League	MN Riders	Falcons	Elite Breakers	court_sheet	9
+C03-R10	Bronze	3	14:05	14:50	Round of 12	B5	B12	TBD - Organizers	court_sheet	10
+C03-R11	Bronze	3	15:00	15:45	Round of 12	B7	B10	TBD - Organizers	court_sheet	11
+C03-R12	Bronze	3	16:00	17:00	Quarter-final	B4	Winner B025	TBD - Organizers	court_sheet	12
+C03-R13	Bronze	3	17:15	18:30	Semifinal	Winner B032	Winner B029	TBD - Organizers	court_sheet	13
+C03-R14	Bronze	3	18:45	20:00	Final	Winner B034	Winner B033	TBD - Organizers	court_sheet	14
+C04-R01	Bronze	4	08:30	09:00	League	Lakeville Lions Red	MN Lions	Chaska Chargers	court_sheet	1
+C04-R02	Bronze	4	09:00	09:30	League	Volleybusters C	SpikeMagic	Team FOM	court_sheet	2
+C04-R03	Bronze	4	09:30	10:00	League	Volleybusters C	Dreamers Club	Lakeville Lions Red	court_sheet	3
+C04-R04	Bronze	4	10:00	10:30	League	SpikeMagic	Dreamers Club	Team FOM	court_sheet	4
+C04-R05	Bronze	4	10:30	11:00	League	Vkings	Dreamers Club	Chaska Chargers	court_sheet	5
+C04-R06	Bronze	4	11:00	11:30	League	Chaska Chargers	Team FOM	Volleybusters C	court_sheet	6
+C04-R07	Beginner	4	11:30	11:55	League	Everest Spikers	ACERS - Beginners	Krazy Bulls	court_sheet	7
+C04-R08	Beginner	4	11:55	12:20	League	Falcons	Everest Spikers	ACERS - Beginners	court_sheet	8
+C04-R09	Beginner	4	12:20	12:45	League	Minnesota super kings	Woodbury Dynamos	Death Volley	court_sheet	9
+C04-R10	Bronze	4	12:45	13:15	League	MN Tuskers	Acers Bronze	Dreamers Club	court_sheet	10
+C04-R11	Bronze	4	14:05	14:50	Round of 12	B6	B11	TBD - Organizers	court_sheet	11
+C04-R12	Bronze	4	15:00	15:45	Round of 12	B8	B9	TBD - Organizers	court_sheet	12
+C04-R13	Bronze	4	16:00	17:00	Quarter-final	B2	Winner B027	TBD - Organizers	court_sheet	13
+C04-R14	Bronze	4	17:15	18:30	Semifinal	Winner B030	Winner B031	TBD - Organizers	court_sheet	14
+C05-R01	Bronze	5	08:30	09:00	League	Volleybusters C	Vkings	Acers Bronze	court_sheet	1
+C05-R02	Bronze	5	09:00	09:30	League	Vkings	Chaska Chargers	Volley Smacks	court_sheet	2
+C05-R03	Bronze	5	09:30	10:00	League	Chaska Chargers	SpikeMagic	Zingers A	court_sheet	3
+C05-R04	Bronze	5	10:00	10:30	League	Volleybusters C	Chaska Chargers	Vkings	court_sheet	4
+C05-R05	Beginner	5	10:30	10:55	League	Rise and Volley	Cliff Kings	Elite Breakers	court_sheet	5
+C05-R06	Beginner	5	10:55	11:20	League	Cliff Kings	Everest Spikers	Death Volley	court_sheet	6
+C05-R07	Beginner	5	11:20	11:45	League	Falcons	Cliff Kings	Minnesota super kings	court_sheet	7
+C05-R08	Beginner	5	11:45	12:10	League	Rise and Volley	MN Riders	G-Force	court_sheet	8
+C05-R09	Beginner	5	12:10	12:35	League	G-Force	MN Riders	Cliff Kings	court_sheet	9
+C05-R10	Bronze	5	12:35	13:05	League	Volley Smacks	Lakeville Lions Red	Vkings	court_sheet	10
+C05-R11	Women	5	14:25	15:10	Play-in	W4	W5	TBD - Organizers	court_sheet	11
+C05-R12	Women	5	15:20	16:35	Semifinal	W2	W3	TBD - Organizers	court_sheet	12
+C05-R13	Women	5	16:45	18:00	Semifinal	W1	Winner W011	TBD - Organizers	court_sheet	13
+C05-R14	Women	5	18:15	19:30	Final	Winner W013	Winner W012	TBD - Organizers	court_sheet	14
+C06-R01	Bronze	6	08:30	09:00	League	Team FOM	Dreamers Club	SpikeMagic	court_sheet	1
+C06-R02	Bronze	6	09:00	09:30	League	Zingers A	Acers Bronze	Dreamers Club	court_sheet	2
+C06-R03	Bronze	6	09:30	10:00	League	Vkings	Team FOM	MN Tuskers	court_sheet	3
+C06-R04	Bronze	6	10:00	10:30	League	Lakeville Lions Red	Acers Bronze	MN Lions	court_sheet	4
+C06-R05	Beginner	6	10:35	11:00	League	Blockheads	ACERS - Beginners	Woodbury Dynamos	court_sheet	5
+C06-R06	Beginner	6	11:00	11:25	League	Rise and Volley	G-Force	Woodbury Dynamos	court_sheet	6
+C06-R07	Gold	6	11:30	12:00	League	Team BM	Spike Magic - Mintonette	TBD - Organizers	court_sheet	7
+C06-R08	Gold	6	12:05	12:35	League	Team BM	MN Tuskers Gold	TBD - Organizers	court_sheet	8
+C06-R09	Gold	6	12:40	13:10	League	Team BM	ACERS	TBD - Organizers	court_sheet	9
+C06-R10	Gold	6	13:15	13:45	League	Team BM	Volleybusters	ACERS	court_sheet	10
+C06-R11	Gold	6	13:50	14:20	League	MN Tuskers Gold	Volleybusters	TBD - Organizers	court_sheet	11
+C06-R12	Gold	6	14:50	15:50	Play-in	G4	G5	TBD - Organizers	court_sheet	12
+C06-R13	Gold	6	16:05	17:20	Semifinal	G1	Winner G011	TBD - Organizers	court_sheet	13
+C06-R14	Gold	6	17:35	18:50	Final	Winner G013	Winner G012	TBD - Organizers	court_sheet	14
+C07-R01	Beginner	7	08:30	08:55	League	Minnesota super kings	Elite Breakers	G-Force	court_sheet	1
+C07-R02	Beginner	7	08:55	09:20	League	Minnesota super kings	Blockheads	ACERS - Beginners	court_sheet	2
+C07-R03	Beginner	7	09:20	09:45	League	Zingers B	Cliff Kings	Falcons	court_sheet	3
+C07-R04	Beginner	7	09:45	10:10	League	Minnesota super kings	Krazy Bulls	Falcons	court_sheet	4
+C07-R05	Beginner	7	10:10	10:35	League	G-Force	Zingers B	Everest Spikers	court_sheet	5
+C07-R06	Beginner	7	10:35	11:00	League	Zingers B	Falcons	Minnesota super kings	court_sheet	6
+C07-R07	Beginner	7	11:00	11:25	League	MN Riders	Zingers B	Blockheads	court_sheet	7
+C07-R08	Gold	7	11:30	12:00	League	MN Tuskers Gold	ACERS	Volleybusters	court_sheet	8
+C07-R09	Gold	7	12:05	12:35	League	ACERS	Volleybusters	Spike Magic - Mintonette	court_sheet	9
+C07-R10	Gold	7	12:40	13:10	League	Spike Magic - Mintonette	Volleybusters	MN Tuskers Gold	court_sheet	10
+C07-R11	Gold	7	13:15	13:45	League	Spike Magic - Mintonette	MN Tuskers Gold	TBD - Organizers	court_sheet	11
+C07-R12	Gold	7	13:50	14:20	League	Spike Magic - Mintonette	ACERS	Team BM	court_sheet	12
+C07-R13	Gold	7	14:50	16:05	Semifinal	G2	G3	TBD - Organizers	court_sheet	13
+C07-R14	Beginner	7	16:15	17:00	Additional playoffs	To be announced	To be announced	TBD - Organizers	court_sheet	14
+C08-R01	Beginner	8	08:30	08:55	League	Death Volley	ACERS - Beginners	Blockheads	court_sheet	1
+C08-R02	Beginner	8	08:55	09:20	League	Death Volley	Krazy Bulls	Everest Spikers	court_sheet	2
+C08-R03	Beginner	8	09:20	09:45	League	Krazy Bulls	Blockheads	MN Riders	court_sheet	3
+C08-R04	Beginner	8	09:45	10:10	League	Elite Breakers	Blockheads	Rise and Volley	court_sheet	4
+C08-R05	Women	8	10:30	11:00	League	Thunderbirdz	Volley ninja	TBD - Organizers	court_sheet	5
+C08-R06	Women	8	11:05	11:35	League	The Heat	Volley ninja	Volley buster	court_sheet	6
+C08-R07	Women	8	11:40	12:10	League	Thunderbirdz	The Heat	TBD - Organizers	court_sheet	7
+C08-R08	Women	8	12:15	12:45	League	The Heat	Volley Spark	Thunderbirdz	court_sheet	8
+C08-R09	Women	8	12:50	13:20	League	The Heat	Volley buster	Volley ninja	court_sheet	9
+C08-R10	Women	8	13:25	13:55	League	Thunderbirdz	Volley buster	Volley Spark	court_sheet	10
+C08-R11	Beginner	8	13:55	14:40	Quarter-final	N4	N5	TBD - Organizers	court_sheet	11
+C08-R12	Beginner	8	14:50	15:35	Quarter-final	N1	N8	TBD - Organizers	court_sheet	12
+C08-R13	Beginner	8	15:50	16:50	Semifinal	Winner N030	Winner N028	TBD - Organizers	court_sheet	13
+C08-R14	Beginner	8	17:05	18:05	Final	Winner N034	Winner N035	TBD - Organizers	court_sheet	14
+C08-R15	Beginner	8	18:15	19:00	Additional playoffs	To be announced	To be announced	TBD - Organizers	court_sheet	15
+C08-R16	Beginner	8	19:15	20:00	Additional playoffs	To be announced	To be announced	TBD - Organizers	court_sheet	16
+C09-R01	Beginner	9	08:30	08:55	League	Woodbury Dynamos	Krazy Bulls		approved_reconstruction	1
+C09-R02	Beginner	9	09:10	09:35	League	Woodbury Dynamos	Elite Breakers		approved_reconstruction	2
+C09-R03	Beginner	9	09:50	10:15	League	Woodbury Dynamos	Death Volley		approved_reconstruction	3
+C09-R04	Women	9	10:30	11:00	League	Volley Spark	Volley buster		approved_reconstruction	4
+C09-R05	Beginner	9	11:20	11:45	League	Death Volley	Elite Breakers		approved_reconstruction	5
+C09-R06	Women	9	11:45	12:15	League	Volley ninja	Volley Spark		approved_reconstruction	6
+C09-R07	Women	9	12:15	12:45	League	Volley ninja	Volley buster		approved_reconstruction	7
+C09-R08	Women	9	12:50	13:20	League	Thunderbirdz	Volley Spark		approved_reconstruction	8
